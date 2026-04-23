@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マニュアル作成ツール</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --secondary: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -2px rgba(0,0,0,.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── HEADER ─────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ─── BUTTONS ────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .15s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-light); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--secondary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { background: #f1f5f9; }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1.5px solid #fecaca;
+    }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #15803d; }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; }
+    .btn-icon { padding: 7px; }
+
+    /* ─── LAYOUT ─────────────────────────────── */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 57px);
+    }
+
+    /* ─── SIDEBAR ────────────────────────────── */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+    }
+
+    .toc-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      transition: background .12s;
+      user-select: none;
+    }
+
+    .toc-item:hover { background: #f1f5f9; }
+    .toc-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+    .toc-item .drag-handle {
+      cursor: grab;
+      color: #cbd5e1;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .toc-item .section-num {
+      background: #e2e8f0;
+      color: var(--secondary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    .toc-item.active .section-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .toc-item .section-title-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toc-item .item-delete {
+      opacity: 0;
+      transition: opacity .12s;
+      color: var(--danger);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .toc-item:hover .item-delete { opacity: 1; }
+
+    .toc-item.dragging {
+      opacity: .4;
+    }
+
+    .toc-item.drag-over {
+      border-top: 2px solid var(--primary);
+    }
+
+    /* ─── MAIN EDITOR ────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+    }
+
+    .editor-tab {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+
+    .editor-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .editor-tab:hover:not(.active) { color: var(--text); }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    .tab-content.active { display: flex; flex-direction: column; flex: 1; }
+
+    /* ─── COVER PAGE EDITOR ──────────────────── */
+    .cover-editor {
+      padding: 32px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .cover-editor h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color .15s;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .color-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform .15s, border-color .15s;
+    }
+
+    .color-option:hover { transform: scale(1.1); }
+    .color-option.selected { border-color: var(--text); }
+
+    /* ─── SECTION EDITOR ─────────────────────── */
+    .section-editor {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .section-meta {
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-meta input {
+      flex: 1;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      outline: none;
+      color: var(--text);
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .section-meta input::placeholder { color: #cbd5e1; }
+
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .toolbar-btn {
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      transition: background .12s;
+      font-family: inherit;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar-btn:hover { background: #f1f5f9; }
+    .toolbar-btn.active { background: var(--primary-light); color: var(--primary); }
+
+    .editor-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .content-block {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      transition: border-color .15s;
+      position: relative;
+    }
+
+    .content-block:hover {
+      border-color: #93c5fd;
+    }
+
+    .content-block.focused {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .block-header {
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-type-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .block-type-badge.type-text { background: #e0f2fe; color: #0369a1; }
+    .block-type-badge.type-heading { background: #fce7f3; color: #9d174d; }
+    .block-type-badge.type-table { background: #dcfce7; color: #166534; }
+    .block-type-badge.type-list { background: #fef9c3; color: #92400e; }
+    .block-type-badge.type-note { background: #ede9fe; color: #5b21b6; }
+    .block-type-badge.type-image { background: #ffedd5; color: #9a3412; }
+    .block-type-badge.type-step { background: #cffafe; color: #0e7490; }
+
+    .block-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .block-body { padding: 12px; }
+
+    .block-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 14px;
+      color: var(--text);
+      background: transparent;
+      font-family: inherit;
+      line-height: 1.6;
+      min-height: 60px;
+    }
+
+    .block-heading-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      font-family: inherit;
+    }
+
+    /* TABLE BLOCK */
+    .table-block table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table-block th {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .table-block td {
+      border: 1px solid var(--border);
+      padding: 0;
+    }
+
+    .table-block td input {
+      width: 100%;
+      border: none;
+      padding: 8px 10px;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      background: transparent;
+    }
+
+    .table-block td input:focus { background: #eff6ff; }
+
+    .table-block th input {
+      width: 100%;
+      border: none;
+      padding: 8px 10px;
+      outline: none;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      background: transparent;
+    }
+
+    .table-controls {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* LIST BLOCK */
+    .list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .list-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-bullet {
+      color: var(--primary);
+      font-size: 16px;
+      flex-shrink: 0;
+      min-width: 16px;
+    }
+
+    .list-item-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: transparent;
+      line-height: 1.5;
+    }
+
+    .list-item-del {
+      opacity: 0;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      transition: opacity .12s;
+    }
+
+    .list-item-row:hover .list-item-del { opacity: 1; }
+
+    /* STEP BLOCK */
+    .step-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-title-input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .step-desc-input {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-muted);
+      background: transparent;
+      width: 100%;
+      resize: none;
+      min-height: 36px;
+    }
+
+    /* NOTE BLOCK */
+    .note-block {
+      border-left: 4px solid;
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .note-block.note-info { background: #eff6ff; border-color: var(--primary); }
+    .note-block.note-warning { background: #fffbeb; border-color: var(--warning); }
+    .note-block.note-danger { background: #fef2f2; border-color: var(--danger); }
+    .note-block.note-tip { background: #f0fdf4; border-color: var(--success); }
+
+    .note-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    .note-block.note-info .note-label { color: var(--primary); }
+    .note-block.note-warning .note-label { color: var(--warning); }
+    .note-block.note-danger .note-label { color: var(--danger); }
+    .note-block.note-tip .note-label { color: var(--success); }
+
+    .note-type-select {
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .note-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 50px;
+      color: inherit;
+    }
+
+    /* IMAGE BLOCK */
+    .image-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    .image-upload-area {
+      width: 100%;
+      max-width: 400px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .image-upload-area:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .image-upload-area.has-image {
+      border-style: solid;
+      padding: 8px;
+    }
+
+    .image-upload-area img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 4px;
+    }
+
+    .image-caption-input {
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      outline: none;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      font-family: inherit;
+      padding: 4px 8px;
+      width: 100%;
+      max-width: 400px;
+      background: transparent;
+    }
+
+    /* ─── ADD BLOCK ───────────────────────────── */
+    .add-block-bar {
+      padding: 12px 24px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .add-block-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ─── PREVIEW PANEL ─────────────────────── */
+    .preview-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px;
+      background: var(--bg);
+    }
+
+    .manual-preview {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .preview-cover {
+      padding: 60px 48px;
+      color: #fff;
+      position: relative;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .preview-cover .cover-version {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: .8;
+      margin-bottom: 12px;
+    }
+
+    .preview-cover h1 {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .preview-cover .cover-desc {
+      font-size: 15px;
+      opacity: .85;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    .preview-cover .cover-meta {
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: .7;
+      display: flex;
+      gap: 16px;
+    }
+
+    .preview-toc {
+      padding: 32px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-toc h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .preview-toc ol {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preview-toc li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .preview-toc li::before {
+      content: attr(data-num);
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 100px;
+    }
+
+    .preview-section {
+      padding: 40px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-section:last-child { border-bottom: none; }
+
+    .preview-section-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .preview-section-num {
+      background: var(--primary);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .preview-section-title h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .preview-heading {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .preview-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .preview-table th {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .preview-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .preview-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .preview-list {
+      margin-bottom: 12px;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .preview-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 4px 0;
+      color: var(--text);
+    }
+
+    .preview-list li::before {
+      content: '●';
+      color: var(--primary);
+      font-size: 8px;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .preview-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .preview-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .preview-step-body strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preview-step-body p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .preview-note {
+      border-left: 4px solid;
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .preview-note.note-info { background: #eff6ff; border-color: var(--primary); }
+    .preview-note.note-warning { background: #fffbeb; border-color: var(--warning); }
+    .preview-note.note-danger { background: #fef2f2; border-color: var(--danger); }
+    .preview-note.note-tip { background: #f0fdf4; border-color: var(--success); }
+
+    .preview-note-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 5px;
+    }
+
+    .preview-note.note-info .preview-note-label { color: var(--primary); }
+    .preview-note.note-warning .preview-note-label { color: var(--warning); }
+    .preview-note.note-danger .preview-note-label { color: var(--danger); }
+    .preview-note.note-tip .preview-note-label { color: var(--success); }
+
+    .preview-image-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-image-container img {
+      max-width: 100%;
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-image-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ─── EMPTY STATE ─────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 16px;
+      color: var(--text-muted);
+      padding: 40px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      opacity: .3;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    /* ─── MODAL ──────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 28px;
+      width: 480px;
+      max-width: calc(100vw - 32px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    /* ─── TOAST ──────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: var(--shadow-md);
+      animation: slideIn .2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.info { background: var(--primary); }
+    .toast.warning { background: var(--warning); }
+
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ─── PRINT STYLES ───────────────────────── */
+    @media print {
+      .app-body { height: auto; }
+      .sidebar, .editor-tabs, .section-meta, .toolbar, .add-block-bar, header { display: none !important; }
+      .main { overflow: visible; }
+      .tab-content { display: flex !important; overflow: visible; }
+      .preview-panel { padding: 0; overflow: visible; }
+      .manual-preview { box-shadow: none; border-radius: 0; }
+    }
+
+    /* ─── SCROLLBAR ──────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 100px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <div class="logo">📋</div>
+    <h1>マニュアル作成ツール</h1>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="importJSON()">📂 読み込み</button>
+    <button class="btn btn-ghost" onclick="exportJSON()">💾 保存</button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ 印刷</button>
+    <button class="btn btn-primary" onclick="exportHTML()">⬇️ HTMLエクスポート</button>
+  </div>
+</header>
+
+<!-- ─── APP BODY ──────────────────────────── -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>目次</h2>
+      <button class="btn btn-primary btn-sm" onclick="addSection()">＋ セクション</button>
+    </div>
+    <div class="toc-list" id="tocList"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="editor-tabs">
+      <div class="editor-tab active" onclick="switchTab('edit')">✏️ 編集</div>
+      <div class="editor-tab" onclick="switchTab('preview')">👁️ プレビュー</div>
+    </div>
+
+    <!-- EDIT TAB -->
+    <div class="tab-content active" id="editTab">
+      <!-- Cover editor shown when no section selected -->
+      <div class="cover-editor" id="coverEditor">
+        <h3>📄 表紙・基本情報</h3>
+        <div class="form-group">
+          <label>マニュアルタイトル</label>
+          <input class="form-control" id="docTitle" placeholder="例：〇〇システム 操作マニュアル" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>サブタイトル / 説明</label>
+          <textarea class="form-control" id="docDesc" rows="3" placeholder="このマニュアルの概要を入力してください" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>バージョン</label>
+          <input class="form-control" id="docVersion" placeholder="例：Ver 1.0.0" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>作成者</label>
+          <input class="form-control" id="docAuthor" placeholder="例：山田 太郎" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>作成日</label>
+          <input class="form-control" type="date" id="docDate" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>表紙カラー</label>
+          <div class="color-row" id="coverColorRow"></div>
+        </div>
+      </div>
+
+      <!-- Section editor shown when a section is selected -->
+      <div class="section-editor" id="sectionEditor" style="display:none;">
+        <div class="section-meta">
+          <input type="text" id="sectionTitleInput" placeholder="セクションタイトル" oninput="updateSectionTitle()" />
+          <button class="btn btn-danger btn-sm" onclick="deleteCurrentSection()">🗑️ 削除</button>
+        </div>
+        <div class="toolbar" id="blockToolbar">
+          <span class="add-block-label">ブロック追加：</span>
+          <button class="toolbar-btn" onclick="addBlock('text')">📝 テキスト</button>
+          <button class="toolbar-btn" onclick="addBlock('heading')">🔤 見出し</button>
+          <button class="toolbar-btn" onclick="addBlock('list')">📋 リスト</button>
+          <button class="toolbar-btn" onclick="addBlock('step')">🔢 手順</button>
+          <button class="toolbar-btn" onclick="addBlock('table')">📊 表</button>
+          <button class="toolbar-btn" onclick="addBlock('note')">💡 ノート</button>
+          <button class="toolbar-btn" onclick="addBlock('image')">🖼️ 画像</button>
+        </div>
+        <div class="editor-area" id="editorArea">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>ブロックがありません</h3>
+            <p>上のツールバーからブロックを追加してコンテンツを作成しましょう</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW TAB -->
+    <div class="tab-content" id="previewTab">
+      <div class="preview-panel">
+        <div class="manual-preview" id="manualPreview"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ─── TOAST ──────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ─── ADD SECTION MODAL ──────────────────── -->
+<div class="modal-overlay" id="sectionModal">
+  <div class="modal">
+    <h3>新しいセクションを追加</h3>
+    <div class="form-group">
+      <label>セクションタイトル</label>
+      <input class="form-control" id="newSectionTitle" placeholder="例：インストール手順" onkeydown="if(event.key==='Enter')confirmAddSection()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('sectionModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="confirmAddSection()">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FILE INPUT (hidden) ───────────────── -->
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleFileImport(event)" />
+
+<script>
+// ─── STATE ────────────────────────────────────────
+let state = {
+  title: '',
+  desc: '',
+  version: 'Ver 1.0.0',
+  author: '',
+  date: new Date().toISOString().slice(0, 10),
+  coverColor: '#2563eb',
+  sections: [],
+  activeSection: null
+};
+
+const COVER_COLORS = [
+  '#2563eb', '#7c3aed', '#db2777', '#dc2626',
+  '#ea580c', '#16a34a', '#0891b2', '#334155'
+];
+
+let dragSrcIdx = null;
+
+// ─── INIT ──────────────────────────────────────────
+function init() {
+  // Set date default
+  document.getElementById('docDate').value = state.date;
+
+  // Render cover color options
+  const row = document.getElementById('coverColorRow');
+  COVER_COLORS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'color-option' + (c === state.coverColor ? ' selected' : '');
+    el.style.background = c;
+    el.title = c;
+    el.onclick = () => { state.coverColor = c; renderColorOptions(); updatePreview(); };
+    row.appendChild(el);
+  });
+
+  // Load saved state
+  const saved = localStorage.getItem('manualCreatorState');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      Object.assign(state, parsed);
+      restoreFormValues();
+    } catch(e) {}
+  }
+
+  renderTOC();
+  updatePreview();
+}
+
+function restoreFormValues() {
+  document.getElementById('docTitle').value = state.title || '';
+  document.getElementById('docDesc').value = state.desc || '';
+  document.getElementById('docVersion').value = state.version || '';
+  document.getElementById('docAuthor').value = state.author || '';
+  document.getElementById('docDate').value = state.date || '';
+  renderColorOptions();
+}
+
+function renderColorOptions() {
+  document.querySelectorAll('.color-option').forEach((el, i) => {
+    el.classList.toggle('selected', COVER_COLORS[i] === state.coverColor);
+  });
+}
+
+function saveState() {
+  state.title = document.getElementById('docTitle').value;
+  state.desc = document.getElementById('docDesc').value;
+  state.version = document.getElementById('docVersion').value;
+  state.author = document.getElementById('docAuthor').value;
+  state.date = document.getElementById('docDate').value;
+  localStorage.setItem('manualCreatorState', JSON.stringify(state));
+}
+
+// ─── TABS ─────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.editor-tab').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && tab === 'edit') || (i === 1 && tab === 'preview'));
+  });
+  document.getElementById('editTab').classList.toggle('active', tab === 'edit');
+  document.getElementById('previewTab').classList.toggle('active', tab === 'preview');
+  if (tab === 'preview') updatePreview();
+}
+
+// ─── SECTIONS ─────────────────────────────────────
+function addSection() {
+  document.getElementById('newSectionTitle').value = '';
+  openModal('sectionModal');
+  setTimeout(() => document.getElementById('newSectionTitle').focus(), 50);
+}
+
+function confirmAddSection() {
+  const title = document.getElementById('newSectionTitle').value.trim() || '新しいセクション';
+  const section = { id: Date.now(), title, blocks: [] };
+  state.sections.push(section);
+  closeModal('sectionModal');
+  renderTOC();
+  selectSection(section.id);
+  saveState();
+  toast('セクションを追加しました', 'success');
+}
+
+function deleteCurrentSection() {
+  if (state.activeSection === null) return;
+  if (!confirm('このセクションを削除しますか？')) return;
+  state.sections = state.sections.filter(s => s.id !== state.activeSection);
+  state.activeSection = null;
+  document.getElementById('sectionEditor').style.display = 'none';
+  document.getElementById('coverEditor').style.display = '';
+  renderTOC();
+  updatePreview();
+  saveState();
+  toast('セクションを削除しました', 'info');
+}
+
+function selectSection(id) {
+  state.activeSection = id;
+  document.getElementById('coverEditor').style.display = 'none';
+  document.getElementById('sectionEditor').style.display = 'flex';
+  const sec = state.sections.find(s => s.id === id);
+  if (sec) {
+    document.getElementById('sectionTitleInput').value = sec.title;
+    renderBlocks();
+  }
+  renderTOC();
+}
+
+function updateSectionTitle() {
+  const sec = state.sections.find(s => s.id === state.activeSection);
+  if (sec) {
+    sec.title = document.getElementById('sectionTitleInput').value;
+    renderTOC();
+    saveState();
+  }
+}
+
+// ─── TOC ──────────────────────────────────────────
+function renderTOC() {
+  const list = document.getElementById('tocList');
+  list.innerHTML = '';
+
+  if (state.sections.length === 0) {
+    list.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--text-muted);text-align:center;">セクションがありません<br>「＋ セクション」から追加</div>';
+    return;
+  }
+
+  state.sections.forEach((sec, idx) => {
+    const item = document.createElement('div');
+    item.className = 'toc-item' + (sec.id === state.activeSection ? ' active' : '');
+    item.draggable = true;
+    item.dataset.idx = idx;
+    item.innerHTML = `
+      <span class="drag-handle" title="ドラッグで並び替え">⠿</span>
+      <span class="section-num">${idx + 1}</span>
+      <span class="section-title-text">${escHtml(sec.title)}</span>
+      <button class="item-delete" title="削除" onclick="event.stopPropagation();deleteSection(${sec.id})">✕</button>
+    `;
+    item.onclick = () => selectSection(sec.id);
+    item.addEventListener('dragstart', e => { dragSrcIdx = idx; item.classList.add('dragging'); });
+    item.addEventListener('dragend', e => { item.classList.remove('dragging'); list.querySelectorAll('.toc-item').forEach(i => i.classList.remove('drag-over')); });
+    item.addEventListener('dragover', e => { e.preventDefault(); item.classList.add('drag-over'); });
+    item.addEventListener('dragleave', () => item.classList.remove('drag-over'));
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      const targetIdx = parseInt(item.dataset.idx);
+      if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {
+        const moved = state.sections.splice(dragSrcIdx, 1)[0];
+        state.sections.splice(targetIdx, 0, moved);
+        dragSrcIdx = null;
+        renderTOC();
+        updatePreview();
+        saveState();
+      }
+    });
+    list.appendChild(item);
+  });
+}
+
+function deleteSection(id) {
+  if (!confirm('このセクションを削除しますか？')) return;
+  state.sections = state.sections.filter(s => s.id !== id);
+  if (state.activeSection === id) {
+    state.activeSection = null;
+    document.getElementById('sectionEditor').style.display = 'none';
+    document.getElementById('coverEditor').style.display = '';
+  }
+  renderTOC();
+  updatePreview();
+  saveState();
+  toast('セクションを削除しました', 'info');
+}
+
+// ─── BLOCKS ──────────────────────────────────────
+function getActiveSection() {
+  return state.sections.find(s => s.id === state.activeSection);
+}
+
+function addBlock(type) {
+  const sec = getActiveSection();
+  if (!sec) return;
+  let block = { id: Date.now(), type };
+
+  switch (type) {
+    case 'text':    block.content = ''; break;
+    case 'heading': block.content = ''; break;
+    case 'list':    block.items = ['']; break;
+    case 'step':    block.items = [{ title: '', desc: '' }]; break;
+    case 'table':
+      block.headers = ['項目', '内容', '備考'];
+      block.rows = [['', '', ''], ['', '', '']];
+      break;
+    case 'note':
+      block.noteType = 'info';
+      block.content = '';
+      break;
+    case 'image':
+      block.src = '';
+      block.caption = '';
+      break;
+  }
+
+  sec.blocks.push(block);
+  renderBlocks();
+  saveState();
+}
+
+function deleteBlock(blockId) {
+  const sec = getActiveSection();
+  if (!sec) return;
+  sec.blocks = sec.blocks.filter(b => b.id !== blockId);
+  renderBlocks();
+  saveState();
+}
+
+function moveBlock(blockId, dir) {
+  const sec = getActiveSection();
+  if (!sec) return;
+  const idx = sec.blocks.findIndex(b => b.id === blockId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= sec.blocks.length) return;
+  [sec.blocks[idx], sec.blocks[newIdx]] = [sec.blocks[newIdx], sec.blocks[idx]];
+  renderBlocks();
+  saveState();
+}
+
+function renderBlocks() {
+  const sec = getActiveSection();
+  const area = document.getElementById('editorArea');
+  if (!sec || sec.blocks.length === 0) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>ブロックがありません</h3>
+        <p>上のツールバーからブロックを追加してコンテンツを作成しましょう</p>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = '';
+  sec.blocks.forEach((block, idx) => {
+    const el = createBlockElement(block, idx, sec.blocks.length);
+    area.appendChild(el);
+  });
+}
+
+function createBlockElement(block, idx, total) {
+  const wrap = document.createElement('div');
+  wrap.className = 'content-block';
+  wrap.dataset.blockId = block.id;
+
+  const typeLabels = {
+    text: 'テキスト', heading: '見出し', list: 'リスト',
+    step: '手順', table: '表', note: 'ノート', image: '画像'
+  };
+
+  wrap.innerHTML = `
+    <div class="block-header">
+      <span class="block-type-badge type-${block.type}">${typeLabels[block.type] || block.type}</span>
+      <div class="block-actions">
+        ${idx > 0 ? `<button class="btn btn-ghost btn-xs" onclick="moveBlock(${block.id},-1)" title="上へ">↑</button>` : ''}
+        ${idx < total - 1 ? `<button class="btn btn-ghost btn-xs" onclick="moveBlock(${block.id},1)" title="下へ">↓</button>` : ''}
+        <button class="btn btn-danger btn-xs" onclick="deleteBlock(${block.id})" title="削除">削除</button>
+      </div>
+    </div>
+    <div class="block-body" id="blockBody_${block.id}"></div>`;
+
+  const body = wrap.querySelector('.block-body');
+  renderBlockBody(block, body);
+  return wrap;
+}
+
+function renderBlockBody(block, container) {
+  switch (block.type) {
+    case 'text': {
+      const ta = document.createElement('textarea');
+      ta.className = 'block-textarea';
+      ta.placeholder = 'テキストを入力してください...';
+      ta.value = block.content || '';
+      ta.oninput = () => { block.content = ta.value; autoResize(ta); saveState(); };
+      ta.onfocus = () => ta.closest('.content-block').classList.add('focused');
+      ta.onblur = () => ta.closest('.content-block').classList.remove('focused');
+      container.appendChild(ta);
+      setTimeout(() => autoResize(ta), 0);
+      break;
+    }
+    case 'heading': {
+      const inp = document.createElement('input');
+      inp.className = 'block-heading-input';
+      inp.placeholder = '見出しテキストを入力...';
+      inp.value = block.content || '';
+      inp.oninput = () => { block.content = inp.value; saveState(); };
+      container.appendChild(inp);
+      break;
+    }
+    case 'list': {
+      const div = document.createElement('div');
+      div.className = 'list-items';
+
+      const renderItems = () => {
+        div.innerHTML = '';
+        block.items.forEach((item, i) => {
+          const row = document.createElement('div');
+          row.className = 'list-item-row';
+          row.innerHTML = `<span class="list-bullet">•</span>`;
+          const inp = document.createElement('input');
+          inp.className = 'list-item-input';
+          inp.placeholder = 'リスト項目を入力...';
+          inp.value = item;
+          inp.oninput = () => { block.items[i] = inp.value; saveState(); };
+          inp.onkeydown = e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              block.items.splice(i + 1, 0, '');
+              renderItems();
+              saveState();
+              setTimeout(() => {
+                const inputs = div.querySelectorAll('.list-item-input');
+                if (inputs[i + 1]) inputs[i + 1].focus();
+              }, 0);
+            } else if (e.key === 'Backspace' && inp.value === '' && block.items.length > 1) {
+              e.preventDefault();
+              block.items.splice(i, 1);
+              renderItems();
+              saveState();
+              setTimeout(() => {
+                const inputs = div.querySelectorAll('.list-item-input');
+                if (inputs[Math.max(0, i - 1)]) inputs[Math.max(0, i - 1)].focus();
+              }, 0);
+            }
+          };
+          const delBtn = document.createElement('button');
+          delBtn.className = 'list-item-del';
+          delBtn.textContent = '✕';
+          delBtn.onclick = () => {
+            if (block.items.length > 1) { block.items.splice(i, 1); renderItems(); saveState(); }
+          };
+          row.appendChild(inp);
+          row.appendChild(delBtn);
+          div.appendChild(row);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn btn-ghost btn-xs';
+        addBtn.style.marginTop = '6px';
+        addBtn.textContent = '＋ 項目を追加';
+        addBtn.onclick = () => { block.items.push(''); renderItems(); saveState(); setTimeout(() => {
+          const inputs = div.querySelectorAll('.list-item-input');
+          if (inputs[block.items.length - 1]) inputs[block.items.length - 1].focus();
+        }, 0); };
+        div.appendChild(addBtn);
+      };
+
+      renderItems();
+      container.appendChild(div);
+      break;
+    }
+    case 'step': {
+      const div = document.createElement('div');
+      div.className = 'step-items';
+
+      const renderSteps = () => {
+        div.innerHTML = '';
+        block.items.forEach((step, i) => {
+          const row = document.createElement('div');
+          row.className = 'step-row';
+          row.innerHTML = `<div class="step-num">${i + 1}</div>`;
+          const content = document.createElement('div');
+          content.className = 'step-content';
+
+          const titleInp = document.createElement('input');
+          titleInp.className = 'step-title-input';
+          titleInp.placeholder = `手順 ${i + 1} のタイトル`;
+          titleInp.value = step.title;
+          titleInp.oninput = () => { step.title = titleInp.value; saveState(); };
+
+          const descTa = document.createElement('textarea');
+          descTa.className = 'step-desc-input';
+          descTa.placeholder = '補足説明（任意）';
+          descTa.value = step.desc;
+          descTa.oninput = () => { step.desc = descTa.value; autoResize(descTa); saveState(); };
+          setTimeout(() => autoResize(descTa), 0);
+
+          content.appendChild(titleInp);
+          content.appendChild(descTa);
+          row.appendChild(content);
+
+          if (block.items.length > 1) {
+            const del = document.createElement('button');
+            del.className = 'btn btn-danger btn-xs';
+            del.style.alignSelf = 'flex-start';
+            del.style.marginTop = '4px';
+            del.textContent = '✕';
+            del.onclick = () => { block.items.splice(i, 1); renderSteps(); saveState(); };
+            row.appendChild(del);
+          }
+          div.appendChild(row);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn btn-ghost btn-xs';
+        addBtn.style.marginTop = '8px';
+        addBtn.textContent = '＋ 手順を追加';
+        addBtn.onclick = () => { block.items.push({ title: '', desc: '' }); renderSteps(); saveState(); };
+        div.appendChild(addBtn);
+      };
+
+      renderSteps();
+      container.appendChild(div);
+      break;
+    }
+    case 'table': {
+      const div = document.createElement('div');
+      div.className = 'table-block';
+
+      const renderTable = () => {
+        div.innerHTML = '';
+        const table = document.createElement('table');
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        block.headers.forEach((h, ci) => {
+          const th = document.createElement('th');
+          const inp = document.createElement('input');
+          inp.value = h;
+          inp.placeholder = `列 ${ci + 1}`;
+          inp.oninput = () => { block.headers[ci] = inp.value; saveState(); };
+          th.appendChild(inp);
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        block.rows.forEach((row, ri) => {
+          const tr = document.createElement('tr');
+          row.forEach((cell, ci) => {
+            const td = document.createElement('td');
+            const inp = document.createElement('input');
+            inp.value = cell;
+            inp.placeholder = '---';
+            inp.oninput = () => { block.rows[ri][ci] = inp.value; saveState(); };
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        div.appendChild(table);
+
+        const controls = document.createElement('div');
+        controls.className = 'table-controls';
+
+        const addRowBtn = document.createElement('button');
+        addRowBtn.className = 'btn btn-ghost btn-xs';
+        addRowBtn.textContent = '＋ 行を追加';
+        addRowBtn.onclick = () => { block.rows.push(block.headers.map(() => '')); renderTable(); saveState(); };
+
+        const addColBtn = document.createElement('button');
+        addColBtn.className = 'btn btn-ghost btn-xs';
+        addColBtn.textContent = '＋ 列を追加';
+        addColBtn.onclick = () => {
+          block.headers.push(`列 ${block.headers.length + 1}`);
+          block.rows.forEach(r => r.push(''));
+          renderTable();
+          saveState();
+        };
+
+        const delRowBtn = document.createElement('button');
+        delRowBtn.className = 'btn btn-danger btn-xs';
+        delRowBtn.textContent = '最終行を削除';
+        delRowBtn.onclick = () => {
+          if (block.rows.length > 1) { block.rows.pop(); renderTable(); saveState(); }
+        };
+
+        const delColBtn = document.createElement('button');
+        delColBtn.className = 'btn btn-danger btn-xs';
+        delColBtn.textContent = '最終列を削除';
+        delColBtn.onclick = () => {
+          if (block.headers.length > 1) {
+            block.headers.pop();
+            block.rows.forEach(r => r.pop());
+            renderTable();
+            saveState();
+          }
+        };
+
+        controls.appendChild(addRowBtn);
+        controls.appendChild(addColBtn);
+        controls.appendChild(delRowBtn);
+        controls.appendChild(delColBtn);
+        div.appendChild(controls);
+      };
+
+      renderTable();
+      container.appendChild(div);
+      break;
+    }
+    case 'note': {
+      const noteTypes = { info: '💡 ポイント', warning: '⚠️ 注意', danger: '🚨 警告', tip: '✅ ヒント' };
+      const noteColors = { info: 'var(--primary)', warning: 'var(--warning)', danger: 'var(--danger)', tip: 'var(--success)' };
+
+      const div = document.createElement('div');
+      div.className = `note-block note-${block.noteType}`;
+
+      const labelRow = document.createElement('div');
+      labelRow.className = 'note-label';
+
+      const sel = document.createElement('select');
+      sel.className = 'note-type-select';
+      Object.entries(noteTypes).forEach(([val, lbl]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = lbl;
+        if (val === block.noteType) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => {
+        block.noteType = sel.value;
+        div.className = `note-block note-${block.noteType}`;
+        saveState();
+      };
+
+      labelRow.appendChild(sel);
+      div.appendChild(labelRow);
+
+      const ta = document.createElement('textarea');
+      ta.className = 'note-textarea';
+      ta.placeholder = 'ノートの内容を入力...';
+      ta.value = block.content || '';
+      ta.oninput = () => { block.content = ta.value; autoResize(ta); saveState(); };
+      setTimeout(() => autoResize(ta), 0);
+      div.appendChild(ta);
+      container.appendChild(div);
+      break;
+    }
+    case 'image': {
+      const div = document.createElement('div');
+      div.className = 'image-block';
+
+      const uploadArea = document.createElement('div');
+      uploadArea.className = 'image-upload-area' + (block.src ? ' has-image' : '');
+
+      if (block.src) {
+        const img = document.createElement('img');
+        img.src = block.src;
+        uploadArea.appendChild(img);
+      } else {
+        uploadArea.innerHTML = `<div style="font-size:32px;margin-bottom:8px;">🖼️</div><div>クリックして画像を選択</div><div style="font-size:11px;margin-top:4px;color:#94a3b8;">PNG, JPG, GIF, WebP対応</div>`;
+      }
+
+      uploadArea.onclick = () => {
+        const fi = document.createElement('input');
+        fi.type = 'file';
+        fi.accept = 'image/*';
+        fi.onchange = e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            block.src = ev.target.result;
+            renderBlocks();
+            saveState();
+          };
+          reader.readAsDataURL(file);
+        };
+        fi.click();
+      };
+
+      const captionInp = document.createElement('input');
+      captionInp.className = 'image-caption-input';
+      captionInp.placeholder = 'キャプションを入力（任意）';
+      captionInp.value = block.caption || '';
+      captionInp.oninput = () => { block.caption = captionInp.value; saveState(); };
+
+      div.appendChild(uploadArea);
+      div.appendChild(captionInp);
+      container.appendChild(div);
+      break;
+    }
+  }
+}
+
+// ─── PREVIEW ──────────────────────────────────────
+function updatePreview() {
+  saveState();
+  const container = document.getElementById('manualPreview');
+  container.innerHTML = '';
+
+  // Cover
+  const cover = document.createElement('div');
+  cover.className = 'preview-cover';
+  cover.style.background = `linear-gradient(135deg, ${state.coverColor} 0%, ${darkenColor(state.coverColor, 30)} 100%)`;
+  const title = state.title || 'マニュアルタイトル';
+  const version = state.version || '';
+  const desc = state.desc || '';
+  const author = state.author || '';
+  const date = state.date ? formatDate(state.date) : '';
+  cover.innerHTML = `
+    ${version ? `<div class="cover-version">${escHtml(version)}</div>` : ''}
+    <h1>${escHtml(title)}</h1>
+    ${desc ? `<div class="cover-desc">${escHtml(desc)}</div>` : ''}
+    ${(author || date) ? `<div class="cover-meta">${author ? `<span>作成者: ${escHtml(author)}</span>` : ''}${date ? `<span>作成日: ${escHtml(date)}</span>` : ''}</div>` : ''}
+  `;
+  container.appendChild(cover);
+
+  // TOC
+  if (state.sections.length > 0) {
+    const toc = document.createElement('div');
+    toc.className = 'preview-toc';
+    toc.innerHTML = `<h2>目次</h2><ol>${state.sections.map((s, i) => `<li data-num="${i + 1}">${escHtml(s.title)}</li>`).join('')}</ol>`;
+    container.appendChild(toc);
+  }
+
+  // Sections
+  state.sections.forEach((sec, idx) => {
+    const secEl = document.createElement('div');
+    secEl.className = 'preview-section';
+    secEl.innerHTML = `
+      <div class="preview-section-title">
+        <div class="preview-section-num">${idx + 1}</div>
+        <h2>${escHtml(sec.title)}</h2>
+      </div>`;
+
+    sec.blocks.forEach(block => {
+      const blockEl = renderPreviewBlock(block);
+      if (blockEl) secEl.appendChild(blockEl);
+    });
+
+    container.appendChild(secEl);
+  });
+
+  if (state.sections.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:48px;text-align:center;color:var(--text-muted);font-size:14px;';
+    empty.innerHTML = '<div style="font-size:40px;margin-bottom:12px;opacity:.3">📄</div><div>サイドバーからセクションを追加してください</div>';
+    container.appendChild(empty);
+  }
+}
+
+function renderPreviewBlock(block) {
+  switch (block.type) {
+    case 'text': {
+      if (!block.content) return null;
+      const p = document.createElement('p');
+      p.className = 'preview-text';
+      p.textContent = block.content;
+      return p;
+    }
+    case 'heading': {
+      if (!block.content) return null;
+      const h = document.createElement('h3');
+      h.className = 'preview-heading';
+      h.textContent = block.content;
+      return h;
+    }
+    case 'list': {
+      const ul = document.createElement('ul');
+      ul.className = 'preview-list';
+      block.items.filter(i => i).forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+      return ul.children.length ? ul : null;
+    }
+    case 'step': {
+      const div = document.createElement('div');
+      div.className = 'preview-steps';
+      block.items.forEach((step, i) => {
+        const row = document.createElement('div');
+        row.className = 'preview-step';
+        row.innerHTML = `
+          <div class="preview-step-num">${i + 1}</div>
+          <div class="preview-step-body">
+            <strong>${escHtml(step.title || `手順 ${i + 1}`)}</strong>
+            ${step.desc ? `<p>${escHtml(step.desc)}</p>` : ''}
+          </div>`;
+        div.appendChild(row);
+      });
+      return div;
+    }
+    case 'table': {
+      const table = document.createElement('table');
+      table.className = 'preview-table';
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      block.headers.forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      block.rows.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach(cell => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      return table;
+    }
+    case 'note': {
+      if (!block.content) return null;
+      const noteLabels = { info: '💡 ポイント', warning: '⚠️ 注意', danger: '🚨 警告', tip: '✅ ヒント' };
+      const div = document.createElement('div');
+      div.className = `preview-note note-${block.noteType}`;
+      div.innerHTML = `<div class="preview-note-label">${noteLabels[block.noteType] || ''}</div><div>${escHtml(block.content)}</div>`;
+      return div;
+    }
+    case 'image': {
+      if (!block.src) return null;
+      const wrap = document.createElement('div');
+      wrap.className = 'preview-image-container';
+      const img = document.createElement('img');
+      img.src = block.src;
+      wrap.appendChild(img);
+      if (block.caption) {
+        const cap = document.createElement('div');
+        cap.className = 'preview-image-caption';
+        cap.textContent = block.caption;
+        wrap.appendChild(cap);
+      }
+      return wrap;
+    }
+    default: return null;
+  }
+}
+
+// ─── EXPORT / IMPORT ──────────────────────────────
+function exportHTML() {
+  saveState();
+  const previewEl = document.getElementById('manualPreview');
+
+  const styles = `
+    body { font-family: 'Segoe UI','Hiragino Sans','Meiryo',sans-serif; background:#f8fafc; margin:0; padding:32px; color:#1e293b; }
+    .manual-preview { max-width:860px; margin:0 auto; background:#fff; box-shadow:0 10px 15px -3px rgba(0,0,0,.1); border-radius:12px; overflow:hidden; }
+    .preview-cover { padding:60px 48px; color:#fff; min-height:280px; display:flex; flex-direction:column; justify-content:flex-end; background:${`linear-gradient(135deg, ${state.coverColor} 0%, ${darkenColor(state.coverColor, 30)} 100%)`}; }
+    .preview-cover .cover-version { font-size:12px; font-weight:600; opacity:.8; margin-bottom:12px; }
+    .preview-cover h1 { font-size:32px; font-weight:800; line-height:1.2; margin:0 0 12px; }
+    .preview-cover .cover-desc { font-size:15px; opacity:.85; max-width:500px; line-height:1.6; }
+    .preview-cover .cover-meta { margin-top:20px; font-size:12px; opacity:.7; display:flex; gap:16px; }
+    .preview-toc { padding:32px 48px; border-bottom:1px solid #e2e8f0; }
+    .preview-toc h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin:0 0 16px; }
+    .preview-toc ol { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; }
+    .preview-toc li { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .preview-toc li::before { content:attr(data-num); background:#2563eb; color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:100px; }
+    .preview-section { padding:40px 48px; border-bottom:1px solid #e2e8f0; }
+    .preview-section:last-child { border-bottom:none; }
+    .preview-section-title { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+    .preview-section-num { background:#2563eb; color:#fff; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; flex-shrink:0; }
+    .preview-section-title h2 { font-size:22px; font-weight:800; margin:0; }
+    .preview-heading { font-size:17px; font-weight:700; margin:20px 0 10px; padding-bottom:6px; border-bottom:1.5px solid #e2e8f0; }
+    .preview-text { font-size:14px; line-height:1.8; white-space:pre-wrap; margin-bottom:12px; }
+    .preview-table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:12px; }
+    .preview-table th { background:#f1f5f9; border:1px solid #e2e8f0; padding:10px 12px; font-weight:700; text-align:left; }
+    .preview-table td { border:1px solid #e2e8f0; padding:10px 12px; }
+    .preview-table tr:nth-child(even) td { background:#f8fafc; }
+    .preview-list { margin-bottom:12px; padding:0; list-style:none; }
+    .preview-list li { display:flex; align-items:flex-start; gap:10px; font-size:14px; line-height:1.6; padding:4px 0; }
+    .preview-list li::before { content:'●'; color:#2563eb; font-size:8px; margin-top:6px; flex-shrink:0; }
+    .preview-steps { display:flex; flex-direction:column; gap:12px; margin-bottom:12px; }
+    .preview-step { display:flex; gap:14px; align-items:flex-start; }
+    .preview-step-num { width:30px; height:30px; border-radius:50%; background:#2563eb; color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .preview-step-body strong { display:block; font-size:14px; font-weight:700; margin-bottom:4px; }
+    .preview-step-body p { font-size:13px; color:#64748b; line-height:1.5; margin:0; }
+    .preview-note { border-left:4px solid; border-radius:4px; padding:12px 16px; margin-bottom:12px; font-size:13px; line-height:1.6; }
+    .preview-note.note-info { background:#eff6ff; border-color:#2563eb; }
+    .preview-note.note-warning { background:#fffbeb; border-color:#d97706; }
+    .preview-note.note-danger { background:#fef2f2; border-color:#dc2626; }
+    .preview-note.note-tip { background:#f0fdf4; border-color:#16a34a; }
+    .preview-note-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+    .preview-note.note-info .preview-note-label { color:#2563eb; }
+    .preview-note.note-warning .preview-note-label { color:#d97706; }
+    .preview-note.note-danger .preview-note-label { color:#dc2626; }
+    .preview-note.note-tip .preview-note-label { color:#16a34a; }
+    .preview-image-container { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:12px; }
+    .preview-image-container img { max-width:100%; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .preview-image-caption { font-size:12px; color:#64748b; }
+    @media print { body{padding:0;background:#fff;} .manual-preview{box-shadow:none;border-radius:0;} }
+  `;
+
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(state.title || 'マニュアル')}</title>
+  <style>${styles}</style>
+</head>
+<body>
+  <div class="manual-preview">
+    ${previewEl.innerHTML}
+  </div>
+</body>
+</html>`;
+
+  downloadFile(html, `${state.title || 'manual'}.html`, 'text/html;charset=utf-8');
+  toast('HTMLファイルをエクスポートしました', 'success');
+}
+
+function exportJSON() {
+  saveState();
+  const json = JSON.stringify(state, null, 2);
+  downloadFile(json, `${state.title || 'manual'}.json`, 'application/json;charset=utf-8');
+  toast('プロジェクトを保存しました', 'success');
+}
+
+function importJSON() {
+  document.getElementById('fileInput').click();
+}
+
+function handleFileImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      Object.assign(state, parsed);
+      restoreFormValues();
+      state.activeSection = null;
+      document.getElementById('sectionEditor').style.display = 'none';
+      document.getElementById('coverEditor').style.display = '';
+      renderTOC();
+      updatePreview();
+      toast('プロジェクトを読み込みました', 'success');
+    } catch(err) {
+      toast('読み込みに失敗しました: 無効なJSONファイルです', 'warning');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ─── MODAL ────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+// ─── TOAST ────────────────────────────────────────
+function toast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+// ─── HELPERS ──────────────────────────────────────
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function darkenColor(hex, amount) {
+  let col = hex.replace('#', '');
+  if (col.length === 3) col = col.split('').map(c => c + c).join('');
+  let r = parseInt(col.substr(0,2),16);
+  let g = parseInt(col.substr(2,2),16);
+  let b = parseInt(col.substr(4,2),16);
+  r = Math.max(0, r - amount);
+  g = Math.max(0, g - amount);
+  b = Math.max(0, b - amount);
+  return '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+// Close modals on outside click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ─── START ────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
